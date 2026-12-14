@@ -1,0 +1,11 @@
+# Privacy and Security Threat Map
+
+| Pipeline step | Asset | Privacy risk | Security risk | Likelihood / impact | Mitigation (what we did) |
+|---|---|---|---|---|---|
+| 1. Extract (download raw files) | listings.csv.gz, reviews.csv | Raw file contains host names, host bios, host location, profile photo URLs, exact coordinates | Wrong or tampered file downloaded; snapshot changes later | Medium / Medium | Download only from the official Inside Airbnb HTTPS link; snapshot date fixed in code (2026-09-25); raw files never edited |
+| 2. Store (raw, staging, curated) | data/ folders, GitHub repo | Personal data copied into several folders and git history (cannot be deleted easily once pushed) | Public repo or shared Colab link exposes data | High / High | Personal columns dropped already at staging; raw files are not committed – `data/raw/README.md` gives the download link; repo kept private until submission |
+| 3. Transform / join reviews | staging table | Review dates per listing form an activity timeline that helps re-identification | Silent bugs corrupt data (wrong types, wrong join) | Medium / Medium | Only aggregates kept (first/last review date, count); 5 assert checks; row-count log after every step |
+| 4. Train model | model, curated table | 2,516 listings are unique (k = 1) on district, room type, capacity, bedrooms, host years; model can memorise rare listings / hosts | Leaking columns (price_quote_*, estimated_revenue_l365d) inflate scores | High / Medium | Leaking columns removed; split before fitting; k ≥ 5 version with generalisation + suppression of 937 rows; lat/lon removed there |
+| 5. Explain (SHAP) | explanation plots | A single-row explanation exposes that listing's exact features | – | Low / Low | Plots show only feature values, no IDs, names or URLs; slides show no listing IDs |
+| 6. Share (report, slides, notebook) | GitHub, slides, notebook outputs | Notebook outputs or slides could show identifiable rows | API keys/tokens or Drive paths left in notebook outputs | Medium / Medium | Only aggregate results reported; outputs checked before pushing; no keys used in the notebook |
+| 7. Use of AI tools | chat logs | Pasting data into an AI chat sends it to a third party | – | Low / Low | Only public, aggregated outputs pasted into the AI chat; every use logged in prompts.md |
